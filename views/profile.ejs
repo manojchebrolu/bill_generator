@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.98);
+            --accent-blue: #4a90e2;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--primary-gradient);
+            color: #333;
+        }
+
+        /* ---------- NAVBAR ---------- */
+        nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 15px 5%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(12px);
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .btn-nav {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #764ba2;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+        }
+
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-icon {
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: white;
+            min-width: 160px;
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f2f2f2;
+        }
+
+        /* ---------- PROFILE CARD ---------- */
+        .page-wrapper {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profile-card {
+            width: 100%;
+            max-width: 520px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .profile-pic {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #667eea;
+            margin-bottom: 12px;
+        }
+
+        .profile-header h2 {
+            color: #333;
+        }
+
+        .profile-details {
+            margin-top: 25px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+        }
+
+        .detail-value {
+            color: #333;
+            font-size: 14px;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-edit {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: #fff;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+            .nav-title {
+    margin-right: auto;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+     }
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+     <div class="nav-title">
+        Bill Generator
+    </div>
+    <div class="nav-btns">
+         <button class="btn-nav btn-primary" onclick="location.href='/dashboard'">Dashboard</button>
+    <button class="btn-nav btn-primary" onclick="location.href='/earning'">Earnings</button>
+    <button class="btn-nav btn-outline" onclick="location.href='/myitems'">My Items</button>
+    </div>
+    <div class="profile-container">
+        <div style="font-size: 30px; color: white; cursor: pointer;" id="profileBtn">👤</div>
+        <div class="dropdown-menu" id="dropdown">
+            <button class="dropdown-item">My Profile</button>
+            <button class="dropdown-item">Settings</button>
+            <button class="dropdown-item" style="color:red;" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<!-- PROFILE -->
+<div class="page-wrapper">
+    <div class="profile-card">
+
+        <div class="profile-header">
+            <img src="https://i.imgur.com/0y0y0y0.png" class="profile-pic">
+            <h2><%= user.name %></h2>
+        </div>
+
+        <div class="profile-details">
+
+            <div class="detail-row">
+                <span class="detail-label">Shop Name</span>
+                <span class="detail-value"><%= user.shopname %></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">GST Number</span>
+                <span class="detail-value"><%= user.gstno %></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Address</span>
+                <span class="detail-value"><%= user.address %></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Email</span>
+                <span class="detail-value"><%= user.email %></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Phone</span>
+                <span class="detail-value"><%= user.phonenumber %></span>
+            </div>
+
+            <div class="detail-row">
+                <span class="detail-label">Username</span>
+                <span class="detail-value"><%= user.username %></span>
+            </div>
+
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-edit">Edit Profile</button>
+            <button class="btn btn-logout" onclick="location.href='/logout'">Logout</button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const profileBtn = document.getElementById("profileBtn");
+    const dropdown = document.getElementById("dropdown");
+
+    profileBtn.onclick = (e) => {
+        dropdown.classList.toggle("show");
+        e.stopPropagation();
+    };
+
+    window.onclick = () => dropdown.classList.remove("show");
+</script>
+
+</body>
+</html>

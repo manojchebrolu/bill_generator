@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Secure Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-card {
+            width: 380px;
+            background: #ffffff;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+        }
+
+        .login-card h1  {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .login-card h2  {
+            text-align: center;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        /* Role Toggle */
+        .role-toggle {
+            display: flex;
+            margin-bottom: 25px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #667eea;
+        }
+
+        .role-toggle input {
+            display: none;
+        }
+
+        .role-toggle label {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #667eea;
+            transition: 0.3s;
+        }
+
+        .role-toggle input:checked + label {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .login-btn:hover {
+            opacity: 0.9;
+        }
+
+        .footer-text {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+        }
+
+        .footer-text a {
+            color: #667eea;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+     <h1>Bill Generator</h1>
+    <h2>Login</h2>
+
+    <!-- Role Selection 
+    <div class="role-toggle">
+        <input type="radio" id="user" name="role" checked>
+        <label for="user">User</label>
+
+        <input type="radio" id="admin" name="role">
+        <label for="admin">Admin</label>
+    </div> -->
+
+    <!-- Login Form -->
+    <form action="/login" method="post">
+        <div class="form-group">
+            <label>Email</label>
+            <input id="email" name="email" type="email" placeholder="Enter your email" required>
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <input id="password" name="password" type="password" placeholder="Enter your password" required>
+        </div>
+
+        <button class="login-btn" type="submit">Login</button>
+
+        <div class="footer-text">
+            Don’t have an account?
+            <a href="/register">Register</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

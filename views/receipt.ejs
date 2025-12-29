@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipt</title>
+  <style>
+    body {
+      font-family: monospace;
+      width: 58mm;
+      margin: 0;
+      padding: 10px;
+      background: #fff;
+    }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    hr { border: none; border-top: 1px dashed #000; margin: 5px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    td { padding: 2px 0; }
+    .small { font-size: 11px; }
+    .section { margin-top: 5px; }
+    @media print {
+      body { margin: 0; padding: 0; }
+      @page { size: 58mm auto; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="center bold section">
+    <%= user.shopname %><br>
+    <%= user.address %><br>
+    GSTIN: <%= user.gstno %><br>
+    PH: <%= user.phonenumber %>
+  </div>
+  <div class="center bold section">TAX INVOICE</div>
+
+  <hr>
+  <table class="section">
+    <tr>
+      <td>BILL NO:18</td>
+      <td class="right">DATE: <%= date %></td>
+    </tr>
+  </table>
+
+  <hr>
+  <table class="section">
+    <tr class="bold">
+      <td>ITEM</td><td class="right">QTY</td><td class="right">RATE</td><td class="right">AMT</td>
+    </tr>
+    <% cards.forEach(it => { %>
+    <tr>
+      <td><%= it.product_name %></td>
+      <td class="right"><%= it.quantity %></td>
+      <td class="right"><%= it.price.toFixed(2) %></td>
+        <td class="right"><%= (it.quantity * it.price).toFixed(2) %></td>
+    </tr>
+    <% }) %>
+  </table>
+
+  <hr>
+  <table class="section">
+    <tr>
+      <td>TOTAL ITEMS:</td><td class="right"><%= cards.length %></td>
+    </tr>
+    <tr>
+      <td>BILL TOTAL:</td><td class="right"><%= total.toFixed(2) %></td>
+    </tr>
+  
+    
+  </table>
+
+  <div class="center small section">THANK YOU<br>PLEASE VISIT AGAIN</div>
+
+  <script>
+    window.onload = () => window.print();
+    window.onafterprint = () =>  window.location.href = "/dashboard";
+
+  </script>
+</body>
+</html>

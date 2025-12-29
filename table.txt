@@ -1,0 +1,40 @@
+CREATE TABLE profile (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER,
+    name TEXT,
+    shopname TEXT,
+    gstno TEXT,
+    address TEXT,
+    email TEXT,
+    phonenumber TEXT,
+    FOREIGN KEY (userId) REFERENCES users(id)
+);
+
+
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT UNIQUE NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL
+);
+
+
+CREATE TABLE add_product (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL,
+    product_name TEXT NOT NULL,
+    price REAL NOT NULL,
+    image text,
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE collections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL,
+    products TEXT NOT NULL,          -- JSON string of products
+    total_amount REAL NOT NULL,
+    payment_type TEXT NOT NULL,
+    date text,
+    time text,
+    FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+);

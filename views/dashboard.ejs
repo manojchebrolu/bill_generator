@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Shopping UI</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.98);
+            --text-main: #2d3748;
+            --accent-blue: #4a90e2;
+            --success-green: #2ecc71;
+            --danger-red: #e74c3c;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        /* Navigation */
+        nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 15px 5%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(12px);
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .btn-nav {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary { background: white; color: #764ba2; }
+        .btn-outline { background: transparent; border: 1px solid white; color: white; }
+
+        /* Item Grid */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 30px;
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .item-card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            transition: 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-card:hover { transform: translateY(-10px); }
+
+        .item-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #f0f0f0;
+        }
+
+        .item-details { padding: 20px; text-align: center; }
+        .item-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 5px; }
+        .item-price { color: var(--accent-blue); font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .circle-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent-blue);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Dropdown */
+        .profile-container { position: relative; }
+        .dropdown-menu {
+            position: absolute; right: 0; top: 50px;
+            background: white; min-width: 160px;
+            border-radius: 12px; display: none;
+            flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .dropdown-menu.show { display: flex; }
+        .dropdown-item { padding: 12px 20px; border: none; background: none; text-align: left; cursor: pointer; }
+
+        /* Fixed Footer Pay Button */
+        .pay-container { position: fixed; bottom: 30px; right: 5%; z-index: 900; }
+        .btn-pay-trigger {
+            background: var(--success-green); color: white;
+            padding: 18px 45px; border-radius: 40px; border: none;
+            font-size: 1.1rem; font-weight: 800; cursor: pointer;
+            box-shadow: 0 10px 25px rgba(46, 204, 113, 0.4);
+        }
+
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            display: none; /* Hidden by default */
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-box {
+            background: white;
+            width: 90%;
+            max-width: 400px;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            text-align: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .bill-details {
+            margin: 20px 0;
+            text-align: left;
+            border-top: 1px dashed #ccc;
+            border-bottom: 1px dashed #ccc;
+            padding: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-top: 10px;
+            color: var(--text-main);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-cancel { background: #f2f2f2; color: #666; }
+        .btn-confirm { background: var(--success-green); color: white; }
+        .nav-title {
+    margin-right: auto;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+}
+
+    </style>
+</head>
+<body>
+
+<nav>
+     <div class="nav-title">
+        Bill Generator
+    </div>
+    <div class="nav-btns">
+         <button class="btn-nav btn-primary" onclick="location.href='/dashboard'">Dashboard</button>
+    <button class="btn-nav btn-primary" onclick="location.href='/earning'">Earnings</button>
+    <button class="btn-nav btn-outline" onclick="location.href='/myitems'">My Items</button>
+    </div>
+    <div class="profile-container">
+        <div style="font-size: 30px; color: white; cursor: pointer;" id="profileBtn">👤</div>
+        <div class="dropdown-menu" id="dropdown">
+            <button class="dropdown-item">My Profile</button>
+            <button class="dropdown-item">Settings</button>
+            <button class="dropdown-item" style="color:red;" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container" id="grid"></div>
+
+<div class="pay-container">
+    <button class="btn-pay-trigger" id="openModalBtn">Pay: ₹0</button>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+        <h2 style="margin-top: 0; color: #764ba2;">Order Summary</h2>
+        
+        <div class="bill-details" id="billContent">
+            </div>
+
+        <div class="total-row">
+            <span>Total Bill:</span>
+            <span id="billTotal">₹0</span>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-modal btn-cancel" onclick="closeModal()">Cancel</button>
+            <button class="btn-modal btn-confirm" onclick="handlePayment()">Pay Now</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let products = [];
+    let quantities = []; 
+    let cards=[]
+    const grid = document.getElementById('grid');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const billContent = document.getElementById('billContent');
+    const billTotal = document.getElementById('billTotal');
+
+    async function fetchItems() {
+       await fetch("/get_items")
+        .then(response => response.json())
+        .then(data => {
+            products = data.items;
+            quantities = new Array(products.length).fill(0);
+            updateUI();
+        })
+        .catch(err => console.error("Fetch error:", err));
+     }
+     fetchItems();
+    let grandTotal = 0;
+    function updateUI() {
+        grid.innerHTML = "";
+        
+        
+        products.forEach((item, index) => {
+            const qty = quantities[index];
+            grandTotal += qty * item.price;
+
+            const card = document.createElement('div');
+            card.className = 'item-card';
+            card.innerHTML = `
+                <img src="${item.image}" alt="${item.product_name}" class="item-img">
+                <div class="item-details">
+                    <div class="item-name">${item.product_name}</div>
+                    <div class="item-price">₹${item.price}</div>
+                    <div class="controls">
+                        <button class="circle-btn" onclick="changeQty(${index}, -1)">-</button>
+                        <span style="font-weight:700">${qty}</span>
+                        <button class="circle-btn" onclick="changeQty(${index}, 1)">+</button>
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+
+        openModalBtn.innerText = `Pay`;
+    }
+
+    window.changeQty = (index, amount) => {
+        if(quantities[index] + amount >= 0) {
+            quantities[index] += amount;
+            updateUI();
+        }
+    };
+   let total = 0;
+    // Modal Logic
+    openModalBtn.onclick = () => {
+       
+        let html = "";
+        let hasItems = false;
+
+        products.forEach((item, index) => {
+            if(quantities[index] > 0) {
+                hasItems = true;
+                const subtotal = quantities[index] * item.price;
+                total += subtotal;
+                let c={
+                    product_name: item.product_name,
+                    quantity: quantities[index],
+                    price: item.price
+                }
+                cards.push(c);
+
+                html += `
+                    <div class="bill-row">
+                        <span>${item.product_name} (x${quantities[index]})</span>
+                        <span>₹${subtotal}</span>
+                    </div>`;
+            }
+        });
+
+        if(!hasItems) {
+            alert("Your cart is empty!");
+            return;
+        }
+
+        billContent.innerHTML = html;
+        billTotal.innerText = `₹${total}`;
+        modalOverlay.style.display = 'flex';
+    };
+
+    function closeModal() {
+        modalOverlay.style.display = 'none';
+    }
+
+    async function handlePayment() {
+        console.log("cards",cards)
+       
+       
+        quantities = quantities.map(() => 0); // Reset quantities
+        updateUI();
+        closeModal();
+        submitBill();
+    }
+    async function submitBill(){
+        
+        grandTotal=0;
+          const res = await fetch("/submit_bill", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cards })
+    });
+
+    const data = await res.json();
+    if (data.success) {
+        cards=[];
+        total=0;
+        window.location.href = "/receipt";
+    }
+    }
+
+    // Close on click outside box
+    window.onclick = (event) => {
+        if (event.target == modalOverlay) closeModal();
+        if (!event.target.matches('#profileBtn')) {
+            document.getElementById('dropdown').classList.remove('show');
+        }
+    }
+
+    // Dropdown Logic
+    const profileBtn = document.getElementById('profileBtn');
+    profileBtn.onclick = (e) => { 
+        document.getElementById('dropdown').classList.toggle('show'); 
+        e.stopPropagation(); 
+    };
+</script>
+
+</body>
+</html>

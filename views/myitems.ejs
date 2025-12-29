@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Items</title>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.98);
+            --accent-blue: #4a90e2;
+            --danger-red: #ff4757;
+            --success-green: #2ecc71;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+        }
+
+        /* ---------- NAVBAR ---------- */
+        nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 15px 5%;
+            background: rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(12px);
+            gap: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .btn-nav {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #764ba2;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+        }
+
+        .profile-container {
+            position: relative;
+        }
+
+        .profile-icon {
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: white;
+            min-width: 160px;
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f2f2f2;
+        }
+
+        /* ---------- ITEMS GRID ---------- */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 30px;
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .item-card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            position: relative;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .item-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+
+        .item-details {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .add-card {
+            border: 3px dashed rgba(255,255,255,0.4);
+            background: rgba(255,255,255,0.1);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            min-height: 280px;
+        }
+
+        /* ---------- MODAL ---------- */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn-save {
+            background: var(--success-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .nav-title {
+    margin-right: auto;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+     }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+     <div class="nav-title">
+        Bill Generator
+    </div>
+    <div class="nav-btns">
+         <button class="btn-nav btn-primary" onclick="location.href='/dashboard'">Dashboard</button>
+    <button class="btn-nav btn-primary" onclick="location.href='/earning'">Earnings</button>
+    <button class="btn-nav btn-outline" onclick="location.href='/myitems'">My Items</button>
+    </div>
+    <div class="profile-container">
+        <div style="font-size: 30px; color: white; cursor: pointer;" id="profileBtn">👤</div>
+        <div class="dropdown-menu" id="dropdown">
+            <button class="dropdown-item">My Profile</button>
+            <button class="dropdown-item">Settings</button>
+             <button class="dropdown-item" style="color:red;" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<!-- ITEMS -->
+<div class="container" id="itemGrid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+    <div class="modal-content">
+        <h3>Add New Item</h3>
+        <input id="itemName" placeholder="Item Name">
+        <input id="itemPrice" type="number" placeholder="Price">
+        <input id="itemImg" placeholder="Image URL">
+        <button class="btn-save" onclick="saveItem()">Add Item</button>
+        <button onclick="closeModal()" style="border:none;background:none;cursor:pointer">Cancel</button>
+    </div>
+</div>
+
+<script>
+   
+
+    const grid = document.getElementById("itemGrid");
+    const modal = document.getElementById("modal");
+
+    function renderItems() {
+    grid.innerHTML = "";
+
+    fetch("/get_items")
+        .then(response => response.json())
+        .then(data => {
+
+            const products = data.items; // ✅ correct
+
+            console.log("PRODUCTS:", products);
+
+            products.forEach((item, index) => {
+                grid.innerHTML += `
+                    <div class="item-card">
+                        <button class="delete-btn" onclick="deleteItem(${item.id})">×</button>
+                        <img src="${item.image}" class="item-img">
+                        <div class="item-details">
+                            <b>${item.product_name}</b>
+                            <div style="color:#4a90e2;font-weight:800">
+                                ₹${item.price}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // ✅ Add card AFTER products load
+            grid.innerHTML += `
+                <div class="item-card add-card" onclick="modal.style.display='flex'">
+                    <span style="font-size:50px">+</span>
+                    <b>Add New Item</b>
+                </div>
+            `;
+        })
+        .catch(error => {
+            console.error("Error fetching items:", error);
+        });
+}
+
+
+    async function deleteItem(id) {
+        console.log("Deleting item with id:",id);
+      await fetch("/delete_item",{
+        method:'POST',
+        headers:{'content-Type':'application/json'}
+        ,body:JSON.stringify({id})
+      });
+    }
+
+    function saveItem()  {
+        console.log("hi");
+        const name =document.getElementById("itemName").value;
+        const price =document.getElementById("itemPrice").value;
+        const image=document.getElementById("itemImg").value;
+        console.log("=====",name,price,image);
+            console.log("hi");
+             fetch("/add_product", {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body:JSON.stringify({name,price,image})
+        })
+         
+           
+            renderItems();
+            modal.style.display = "none";
+            itemName.value = itemPrice.value = itemImg.value = "";
+        
+    }
+
+    function closeModal() {
+        modal.style.display = "none";
+    }
+
+    // Dropdown
+    profileBtn.onclick = e => {
+        dropdown.classList.toggle("show");
+        e.stopPropagation();
+    };
+    window.onclick = () => dropdown.classList.remove("show");
+
+    renderItems();
+</script>
+
+</body>
+</html>

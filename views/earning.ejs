@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bills</title>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --glass-bg: rgba(255,255,255,0.98);
+    --accent-blue: #4a90e2;
+    --success-green: #2ecc71;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", sans-serif;
+}
+
+body {
+    background: var(--primary-gradient);
+    min-height: 100vh;
+}
+
+/* ---------- NAVBAR ---------- */
+nav {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 15px 5%;
+    background: rgba(0,0,0,0.15);
+    backdrop-filter: blur(12px);
+    gap: 20px;
+    position: sticky;
+    top: 0;
+}
+
+.btn-nav {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-primary { background: white; color: #764ba2; }
+.btn-outline { background: transparent; border: 1px solid white; color: white; }
+
+/* ---------- PAGE ---------- */
+.page-title {
+    text-align: center;
+    color: white;
+    margin: 25px 0 10px;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+/* ---------- TOTAL EARNINGS ---------- */
+.total-earnings {
+    max-width: 900px;
+    margin: 0 auto 15px;
+    padding: 18px;
+    background: var(--glass-bg);
+    border-radius: 14px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--success-green);
+}
+
+/* ---------- FILTER ---------- */
+.filter-bar {
+    max-width: 900px;
+    margin: 0 auto 20px;
+    padding: 15px;
+    background: var(--glass-bg);
+    border-radius: 14px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.filter-bar input {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+}
+
+.filter-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-submit { background: var(--accent-blue); color: white; }
+.btn-clear { background: #ccc; }
+
+/* ---------- BILLS ---------- */
+.bills-container {
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+
+.bill-card {
+    background: var(--glass-bg);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+.bill-header {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
+
+.bill-meta {
+    margin-top: 6px;
+    font-size: 14px;
+    color: #666;
+    display: flex;
+    justify-content: space-between;
+}
+
+.bill-items {
+    margin-top: 12px;
+}
+
+.bill-item-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed #ddd;
+    font-size: 14px;
+}
+ .profile-container {
+            position: relative;
+        }
+
+        .profile-icon {
+            font-size: 28px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background: white;
+            min-width: 160px;
+            border-radius: 12px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .dropdown-menu.show {
+            display: flex;
+        }
+
+        .dropdown-item {
+            padding: 12px 18px;
+            border: none;
+            background: none;
+            text-align: left;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .dropdown-item:hover {
+            background: #f2f2f2;
+        }
+       .nav-title {
+    margin-right: auto;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav>
+     <div class="nav-title">
+        Bill Generator
+    </div>
+    <div class="nav-btns">
+         <button class="btn-nav btn-primary" onclick="location.href='/dashboard'">Dashboard</button>
+    <button class="btn-nav btn-primary" onclick="location.href='/earning'">Earnings</button>
+    <button class="btn-nav btn-outline" onclick="location.href='/myitems'">My Items</button>
+    </div>
+    <div class="profile-container">
+        <div style="font-size: 30px; color: white; cursor: pointer;" id="profileBtn">👤</div>
+        <div class="dropdown-menu" id="dropdown">
+            <button class="dropdown-item">My Profile</button>
+            <button class="dropdown-item">Settings</button>
+            <button class="dropdown-item" style="color:red;" onclick="location.href='/logout'">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<h2 class="page-title">Bills / Transactions</h2>
+
+<!-- TOTAL EARNINGS -->
+<div class="total-earnings">
+    Total Earnings: ₹<span id="totalEarnings">0</span>
+</div>
+
+<!-- FILTER -->
+<div class="filter-bar">
+    <input type="date" id="filterDate">
+    <button class="filter-btn btn-submit" onclick="applyFilter()">Submit</button>
+    <button class="filter-btn btn-clear" onclick="clearFilter()">Clear</button>
+</div>
+
+<!-- BILLS -->
+<div class="bills-container" id="billsContainer"></div>
+
+<script>
+/* -------- SAMPLE DATA -------- */
+let allBills = [];
+async function fetchBills(){
+    try{
+        const response=await fetch('/bills',{
+            method:'GET',
+            headers:{'Content-Type':'application/json'}
+        });
+        const data=await response.json();
+        console.log('Fetched bills:',data.bills);
+        allBills=data.bills;
+        renderBills()
+        
+    }catch(err){
+        console.error('Error fetching bills:',err);
+        return [];
+    }
+}
+fetchBills();
+console.log("allBills:", allBills);
+
+function renderBills() {
+    let filteredBills = [...allBills];
+const container = document.getElementById("billsContainer");
+const totalEarningsEl = document.getElementById("totalEarnings");
+
+    container.innerHTML = "";
+    let totalEarnings = 0;
+
+    if (filteredBills.length === 0) {
+        container.innerHTML = "<p>No bills found</p>";
+        totalEarningsEl.innerText = "0";
+        return;
+    }
+
+    filteredBills.forEach(bill => {
+        totalEarnings += bill.total_amount;
+       let products=JSON.parse(bill.products);
+       console.log("Products in bill:",products);   
+        container.innerHTML += `
+            <div class="bill-card">
+                <div class="bill-header">
+                    <span>Bill #${bill.id}</span>
+                    <span>₹${bill.total}</span>
+                </div>
+
+                <div class="bill-meta">
+                    <span>Date: ${bill.date}</span>
+                    <span>Payment: ${bill.payment_type}</span>
+                </div>
+
+                <div class="bill-items">
+                    ${products.map(i => `
+                        <div class="bill-item-row">
+                            <span>${i.product_name} × ${i.quantity}</span>
+                            <span>₹${i.price * i.quantity}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    });
+
+    totalEarningsEl.innerText = totalEarnings;
+}
+
+/* ---------- FILTER LOGIC ---------- */
+async function applyFilter() {
+    const selectedDate = document.getElementById("filterDate").value;
+      try{
+        const response=await fetch('/bills',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({date:selectedDate})
+        });
+        const data=await response.json();
+        console.log('Fetched bills:',data.bills);
+        allBills=data.bills;
+        renderBills()
+        
+    }catch(err){
+        console.error('Error fetching bills:',err);
+        return [];
+    }
+   
+}
+
+function clearFilter() {
+    document.getElementById("filterDate").value = "";
+    filteredBills = [...allBills];
+    renderBills();
+}
+
+renderBills();
+</script>
+
+</body>
+</html>
